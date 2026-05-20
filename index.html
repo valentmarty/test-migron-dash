@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>МИГРОН РФ — Аналитика 2024–2025</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --accent:#F59E0B;--accent-glow:rgba(245,158,11,0.18);
+      --up:#22C55E;--down:#EF4444;--warn:#F59E0B;--neutral:#64748B;
+      --font-head:'Syne',sans-serif;--font-mono:'JetBrains Mono',monospace;
+      --radius:14px;--radius-sm:8px;--trans:0.22s cubic-bezier(.4,0,.2,1)
+    }
+    [data-theme="dark"]{
+      --bg:#080C18;--bg2:#0D1120;--card:#111827;--card2:#1a2235;
+      --border:rgba(255,255,255,0.07);--text:#F1F5F9;--text2:#94A3B8;--text3:#4B5563;
+      --shadow:0 4px 24px rgba(0,0,0,0.5);--chart-grid:rgba(255,255,255,0.05)
+    }
+    [data-theme="light"]{
+      --bg:#F0F4FF;--bg2:#E8EEFF;--card:#FFFFFF;--card2:#F8FAFC;
+      --border:rgba(0,0,0,0.07);--text:#0F172A;--text2:#475569;--text3:#CBD5E1;
+      --shadow:0 4px 24px rgba(0,0,0,0.08);--chart-grid:rgba(0,0,0,0.05)
+    }
+    body{font-family:var(--font-head);background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--trans),color var(--trans)}
+
+    .topbar{position:sticky;top:0;z-index:100;background:var(--bg2);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 28px;height:60px}
+    .logo-wrap{display:flex;align-items:center;gap:10px}
+    .logo-mark{width:32px;height:32px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#000}
+    .logo-title{font-size:15px;font-weight:800;letter-spacing:-0.3px}
+    .logo-sub{font-size:10px;color:var(--text2);font-family:var(--font-mono)}
+    .topbar-right{display:flex;align-items:center;gap:12px}
+    .badge{font-size:10px;font-weight:700;font-family:var(--font-mono);padding:3px 10px;border-radius:4px;background:var(--accent-glow);color:var(--accent);border:1px solid var(--accent)}
+    .theme-btn{width:44px;height:24px;border-radius:12px;background:var(--card2);border:1px solid var(--border);cursor:pointer;position:relative}
+    .theme-btn::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;top:3px;left:3px;background:var(--accent);transition:transform var(--trans)}
+    [data-theme="light"] .theme-btn::after{transform:translateX(20px)}
+
+    .main{padding:24px 28px 40px;max-width:1600px;margin:0 auto}
+
+    .filter-bar{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:24px;padding:14px 18px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);align-items:center}
+    .filter-group{display:flex;flex-direction:column;gap:5px}
+    .filter-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--text2);font-family:var(--font-mono)}
+    .cb-group{display:flex;gap:6px}
+    .cb-item{padding:5px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg2);cursor:pointer;font-size:12px;font-weight:500;transition:all var(--trans);user-select:none}
+    .cb-item.active{background:var(--accent-glow);border-color:var(--accent);color:var(--accent)}
+    .reset-btn{margin-left:auto;padding:6px 14px;border-radius:var(--radius-sm);background:var(--card2);border:1px solid var(--border);color:var(--text2);font-family:var(--font-head);font-size:12px;font-weight:600;cursor:pointer;transition:all var(--trans)}
+    .reset-btn:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:24px}
+    .kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px 12px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform var(--trans),box-shadow var(--trans)}
+    .kpi-card:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,0.3)}
+    .kpi-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--text2);margin-bottom:8px;font-family:var(--font-mono)}
+    .kpi-value{font-size:26px;font-weight:800;font-family:var(--font-mono);letter-spacing:-1px;line-height:1;margin-bottom:8px}
+    .kpi-footer{display:flex;align-items:center;justify-content:space-between}
+    .kpi-delta{font-size:11px;font-weight:600;font-family:var(--font-mono)}
+    .kpi-delta.up{color:var(--up)}
+    .kpi-delta.down{color:var(--down)}
+    .kpi-delta.neutral{color:var(--neutral)}
+    .kpi-accent-bar{position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent);opacity:0;transition:opacity 0.3s}
+    .kpi-card:hover .kpi-accent-bar{opacity:0.6}
+
+    .section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);font-family:var(--font-mono);margin-bottom:10px;margin-top:4px;display:flex;align-items:center;gap:8px}
+    .section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+    .chart-full{margin-bottom:16px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+    .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+    .chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+    .chart-title{font-size:13px;font-weight:700;margin-bottom:3px}
+    .chart-sub{font-size:11px;color:var(--text2);margin-bottom:16px;font-family:var(--font-mono)}
+    .chart-wrap{position:relative;height:220px}
+    .chart-wrap.tall{height:260px}
+
+    .insights-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow);margin-bottom:16px}
+    .insights-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+    .insight-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;border-left:3px solid var(--accent)}
+    .insight-item.up{border-left-color:var(--up)}
+    .insight-item.down{border-left-color:var(--down)}
+    .insight-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text2);margin-bottom:5px;font-family:var(--font-mono)}
+    .insight-text{font-size:12px;line-height:1.55}
+
+    .table-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+    .table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .search-input{background:var(--bg2);border:1px solid var(--border);color:var(--text);font-family:var(--font-head);font-size:12px;padding:7px 12px;border-radius:var(--radius-sm);outline:none;width:200px;transition:border-color var(--trans)}
+    .search-input:focus{border-color:var(--accent)}
+    .tbl-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{text-align:left;padding:8px 12px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:var(--text2);font-family:var(--font-mono);border-bottom:1px solid var(--border);cursor:pointer;user-select:none;white-space:nowrap}
+    th:hover{color:var(--accent)}
+    td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);font-family:var(--font-mono);white-space:nowrap}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--bg2)}
+    .anom td{background:rgba(239,68,68,0.06)!important}
+    .td-up{color:var(--up)}
+    .td-down{color:var(--down)}
+    .pagination{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+    .page-btn{padding:5px 12px;border-radius:var(--radius-sm);background:var(--bg2);border:1px solid var(--border);color:var(--text2);font-size:12px;cursor:pointer;transition:all var(--trans);font-family:var(--font-head);font-weight:600}
+    .page-btn:hover,.page-btn.active{background:var(--accent);color:#000;border-color:var(--accent)}
+    .page-btn:disabled{opacity:0.3;cursor:not-allowed}
+
+    ::-webkit-scrollbar{width:6px;height:6px}
+    ::-webkit-scrollbar-track{background:var(--bg)}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+    ::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+    @media(max-width:900px){
+      .charts-grid{grid-template-columns:1fr}
+      .kpi-grid{grid-template-columns:repeat(2,1fr)}
+      .main{padding:14px}
+      .topbar{padding:0 14px}
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo-wrap">
+    <div class="logo-mark">МГ</div>
+    <div>
+      <div class="logo-title">МИГРОН РФ</div>
+      <div class="logo-sub">Аналитика 2024–2025</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge">INVESTOR REPORT</span>
+    <button class="theme-btn" onclick="toggleTheme()" title="Тема"></button>
+  </div>
+</header>
+
+<main class="main">
+
+  <div class="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">Год</span>
+      <div class="cb-group" id="filter-year">
+        <div class="cb-item active" data-val="both" onclick="setFilter('year','both')">Оба</div>
+        <div class="cb-item" data-val="2024" onclick="setFilter('year','2024')">2024</div>
+        <div class="cb-item" data-val="2025" onclick="setFilter('year','2025')">2025</div>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Период</span>
+      <div class="cb-group" id="filter-period">
+        <div class="cb-item active" data-val="all" onclick="setFilter('period','all')">Весь год</div>
+        <div class="cb-item" data-val="h1" onclick="setFilter('period','h1')">H1 (Янв–Июн)</div>
+        <div class="cb-item" data-val="h2" onclick="setFilter('period','h2')">H2 (Июл–Дек)</div>
+      </div>
+    </div>
+    <button class="reset-btn" onclick="resetFilters()">↺ Сброс</button>
+  </div>
+
+  <div class="section-label">Ключевые показатели</div>
+  <div id="kpi-grid" class="kpi-grid"></div>
+
+  <div class="section-label">Финансовая динамика</div>
+  <div class="chart-full">
+    <div class="chart-title">Выручка — сравнение 2024 / 2025</div>
+    <div class="chart-sub">помесячно · руб.</div>
+    <div class="chart-wrap tall"><canvas id="cRev"></canvas></div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Прибыль</div>
+      <div class="chart-sub">помесячно · руб.</div>
+      <div class="chart-wrap"><canvas id="cProfit"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Рентабельность</div>
+      <div class="chart-sub">% от выручки</div>
+      <div class="chart-wrap"><canvas id="cMargin"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-label">Воронка продаж и трафик</div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Воронка: лиды → встречи → договоры</div>
+      <div class="chart-sub">сравнение 2024 / 2025 за период</div>
+      <div class="chart-wrap"><canvas id="cFunnel"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Структура трафика</div>
+      <div class="chart-sub">по источникам · помесячно</div>
+      <div class="chart-wrap"><canvas id="cTraffic"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-label">Средний чек и объём договоров</div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Средний чек</div>
+      <div class="chart-sub">руб. за договор</div>
+      <div class="chart-wrap"><canvas id="cAvgCheck"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Сумма заключённых договоров</div>
+      <div class="chart-sub">руб. · помесячно</div>
+      <div class="chart-wrap"><canvas id="cContracts"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-label">Автоматические выводы</div>
+  <div class="insights-card">
+    <div id="insights-grid" class="insights-grid"></div>
+  </div>
+
+  <div class="section-label">Детальные данные</div>
+  <div class="table-card">
+    <div class="table-header">
+      <span style="font-size:13px;font-weight:700">Помесячная статистика</span>
+      <input class="search-input" id="tSearch" placeholder="Поиск по месяцу..." oninput="renderTable()">
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th onclick="sortBy('month')">Месяц ⇅</th>
+          <th onclick="sortBy('rev')">Выручка ⇅</th>
+          <th onclick="sortBy('exp')">Расход ⇅</th>
+          <th onclick="sortBy('prf')">Прибыль ⇅</th>
+          <th onclick="sortBy('mar')">Рент-ть ⇅</th>
+          <th onclick="sortBy('cnt')">Договоров ⇅</th>
+          <th onclick="sortBy('avk')">Ср. чек ⇅</th>
+          <th onclick="sortBy('led')">Лиды ⇅</th>
+          <th onclick="sortBy('mtg')">Встречи ⇅</th>
+        </tr></thead>
+        <tbody id="tBody"></tbody>
+      </table>
+    </div>
+    <div id="tPager" class="pagination"></div>
+  </div>
+
+</main>
+
+<script>
+// ── DATA ──
+var MS = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+var REV24=[13698140,14491000,14720764,13528500,12895700,16661600,18297600,16896700,18195800,21884500,19883900,19614600];
+var REV25=[22468652,25182510,29790900,30201350,23095950,24945602,24929266,24396001,25181602,22894024,19346306,15173778];
+var EXP24=[9001477,11929057,11609124,14343533,11108801,10393803,13891200,13248882,11989305,17491856,15634093,14985218];
+var EXP25=[16424412,18880972,20949364,20965242,19921226,18070621,20738590,19437369,19196035,19234770,17049237,16104936];
+var PRF24=[4696663,2561943,3111640,-815033,1786899,6267797,4406400,3647818,6206495,4392644,4249807,4629382];
+var PRF25=[6044240,6301538,8841536,9236108,3174724,6874981,4190676,4958632,5985567,3659254,2297069,-931158];
+var MAR24=[0.342869,0.176795,0.211378,-0.060246,0.138565,0.376182,0.240818,0.215889,0.341095,0.200719,0.213731,0.236017];
+var MAR25=[0.269008,0.250235,0.296786,0.305818,0.137458,0.275599,0.168103,0.203256,0.237696,0.159834,0.118734,-0.061366];
+var CSUM24=[14212350,14119200,14628100,17547000,16608740,18723900,20964900,19229000,20726200,25339000,25324600,24598800];
+var CSUM25=[29078200,30214800,35745700,35154100,29483200,27472600,28475900,30689000,29589400,28252200,23060000,18547400];
+var AVCK24=[50577.76,50068.09,50616.26,54493.79,54454.89,56227.93,57754.55,56555.88,57733.15,59761.79,62222.60,63727.46];
+var AVCK25=[59955.05,60794.37,66195.74,70167.86,68725.41,68681.5,66069.37,68809.42,68493.98,66475.76,68427.30,69206.72];
+var CNT24=[281,282,289,322,305,333,363,340,359,424,407,386];
+var CNT25=[485,497,540,501,429,400,431,446,432,425,337,268];
+var MTG24=[490,470,529,514,480,527,571,532,608,643,642,557];
+var MTG25=[838,923,1037,899,779,780,859,824,888,839,662,589];
+var LED24=[7169,6218,7142,4731,4811,4830,5248,5428,5402,5917,6569,5882];
+var LED25=[9199,7600,7950,8595,7671,9115,9357,8505,8325,6532,5892,4966];
+var PAD24=[5890,4735,5143,3247,3328,3247,3238,3367,3188,3444,4019,3526];
+var PAD25=[5726,4084,3905,3901,3546,2896,3099,3269,2918,2282,2463,1837];
+var ORG24=[1279,1483,1999,1484,1483,1583,2010,2061,2214,2473,2550,2356];
+var ORG25=[3349,3065,3491,4011,3478,3730,3642,3233,3380,3136,2761,2626];
+var SEO24=[354,481,576,619,618,702,874,1048,1206,1370,1448,1441];
+var SEO25=[2116,1965,2340,2771,2246,2451,2132,1842,1921,1702,1622,1540];
+var PRT24=[0,0,0,0,0,0,0,0,0,0,0,0];
+var PRT25=[124,451,554,683,647,2489,2616,2003,2027,1114,668,503];
+
+// ── PALETTE ──
+var GOLD='#F59E0B', GOLD_D='rgba(245,158,11,0.4)', GOLD_A='rgba(245,158,11,0.12)';
+var GRN='#22C55E',  GRN_D='rgba(34,197,94,0.4)';
+var BLU='#4F6EF7',  BLU_D='rgba(79,110,247,0.4)';
+var PRP='rgba(192,132,252,0.7)';
+var TEL='rgba(6,182,212,0.7)';
+
+// ── STATE ──
+var S = { year:'both', period:'all' };
+var tSort = { col:'month', dir:1 };
+var tPage = 1, tFiltered = [];
+var PG = 6;
+
+// ── UTILS ──
+function sa(a){ return a.reduce(function(s,v){return s+v;},0); }
+function aa(a){ return a.length ? sa(a)/a.length : 0; }
+function sl(a,ix){ return ix.map(function(i){return a[i];}); }
+
+function fm(n){
+  var abs=Math.abs(n), sg=n<0?'-':'';
+  if(abs>=1e8) return sg+(abs/1e6).toFixed(0)+' млн';
+  if(abs>=1e6) return sg+(abs/1e6).toFixed(1)+' млн';
+  if(abs>=1e3) return sg+(abs/1e3).toFixed(0)+' тыс';
+  return sg+String(Math.round(abs));
+}
+function fp(n){ return (n*100).toFixed(1)+'%'; }
+function fn(n){ return n>=1000 ? (n/1000).toFixed(1)+'K' : String(Math.round(n)); }
+
+function dlt(a,b){
+  if(!a||a===0) return {cls:'neutral',lbl:'—'};
+  var p=((b-a)/Math.abs(a)*100).toFixed(1);
+  if(+p>0) return {cls:'up',lbl:'▲ '+p+'%'};
+  if(+p<0) return {cls:'down',lbl:'▼ '+Math.abs(+p).toFixed(1)+'%'};
+  return {cls:'neutral',lbl:'—'};
+}
+
+function spk(vals,color){
+  if(!vals||vals.length<2) return '';
+  var mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), rng=mx-mn||1;
+  var W=56,H=24;
+  var pts=vals.map(function(v,i){
+    return (i/(vals.length-1)*W).toFixed(1)+','+(H-(v-mn)/rng*(H-2)+1).toFixed(1);
+  }).join(' ');
+  return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="opacity:.8">'+
+    '<polyline fill="none" stroke="'+color+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="'+pts+'"/></svg>';
+}
+
+function getIx(){
+  if(S.period==='h1') return [0,1,2,3,4,5];
+  if(S.period==='h2') return [6,7,8,9,10,11];
+  return [0,1,2,3,4,5,6,7,8,9,10,11];
+}
+function getLbls(){ return getIx().map(function(i){return MS[i];}); }
+function isDark(){ return document.documentElement.getAttribute('data-theme')==='dark'; }
+
+function tc(){
+  var d=isDark();
+  return {
+    txt: d?'#94A3B8':'#64748B',
+    grd: d?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.06)',
+    bg:  d?'#1E293B':'#fff',
+    ttx: d?'#F1F5F9':'#0F172A',
+    tbd: d?'#94A3B8':'#64748B',
+    tbo: d?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.1)'
+  };
+}
+
+function mkTooltip(){
+  var c=tc();
+  return {backgroundColor:c.bg,titleColor:c.ttx,bodyColor:c.tbd,
+    borderColor:c.tbo,borderWidth:1,padding:10,
+    titleFont:{family:'JetBrains Mono'},bodyFont:{family:'JetBrains Mono',size:11}};
+}
+function mkLegend(){
+  return {labels:{color:tc().txt,font:{family:'JetBrains Mono',size:11},boxWidth:12}};
+}
+function mkY(cb){
+  var c=tc();
+  var o={grid:{color:c.grd},border:{dash:[3,3]},ticks:{color:c.txt,font:{family:'JetBrains Mono',size:10}}};
+  if(cb) o.ticks.callback=cb;
+  return o;
+}
+function mkX(){
+  var c=tc();
+  return {grid:{color:'transparent'},ticks:{color:c.txt,font:{family:'JetBrains Mono',size:10}}};
+}
+
+// ── CHART REGISTRY ──
+var CR={};
+function mkChart(id,cfg){
+  if(CR[id]){CR[id].destroy();delete CR[id];}
+  var el=document.getElementById(id);
+  if(el) CR[id]=new Chart(el,cfg);
+}
+
+// ── KPI ──
+function renderKPI(){
+  var ix=getIx(), yr=S.year;
+  var r24=sa(sl(REV24,ix)), r25=sa(sl(REV25,ix));
+  var p24=sa(sl(PRF24,ix)), p25=sa(sl(PRF25,ix));
+  var m24=r24>0?p24/r24:0, m25=r25>0?p25/r25:0;
+  var c24=sa(sl(CNT24,ix)), c25=sa(sl(CNT25,ix));
+  var ac24=aa(sl(AVCK24,ix)), ac25=aa(sl(AVCK25,ix));
+  var cs24=sa(sl(CSUM24,ix)), cs25=sa(sl(CSUM25,ix));
+
+  var sy=yr==='2024'?'2024':'2025';
+  var showDelta=yr!=='2024';
+
+  var vals={r:sy==='2025'?r25:r24, p:sy==='2025'?p25:p24, m:sy==='2025'?m25:m24,
+            c:sy==='2025'?c25:c24, ac:sy==='2025'?ac25:ac24, cs:sy==='2025'?cs25:cs24};
+
+  var dR =showDelta?dlt(r24,r25):{cls:'neutral',lbl:'—'};
+  var dP =showDelta?dlt(p24,p25):{cls:'neutral',lbl:'—'};
+  var dM =showDelta?(m25>=m24?{cls:'up',lbl:'▲ '+Math.abs((m25-m24)*100).toFixed(1)+'pp'}:{cls:'down',lbl:'▼ '+Math.abs((m25-m24)*100).toFixed(1)+'pp'}):{cls:'neutral',lbl:'—'};
+  var dC =showDelta?dlt(c24,c25):{cls:'neutral',lbl:'—'};
+  var dAC=showDelta?dlt(ac24,ac25):{cls:'neutral',lbl:'—'};
+  var dCS=showDelta?dlt(cs24,cs25):{cls:'neutral',lbl:'—'};
+
+  var a=sy==='2025';
+  var sR =spk(sl(a?REV25:REV24,ix),GOLD);
+  var sP =spk(sl(a?PRF25:PRF24,ix),GRN);
+  var sM =spk(sl(a?MAR25:MAR24,ix).map(function(v){return v*100;}),BLU);
+  var sC =spk(sl(a?CNT25:CNT24,ix),GOLD);
+  var sAC=spk(sl(a?AVCK25:AVCK24,ix),PRP.replace('0.7','1'));
+  var sCS=spk(sl(a?CSUM25:CSUM24,ix),GRN);
+
+  function card(lbl,val,d,sp){
+    return '<div class="kpi-card">'+
+      '<div class="kpi-label">'+lbl+'</div>'+
+      '<div class="kpi-value">'+val+'</div>'+
+      '<div class="kpi-footer"><span class="kpi-delta '+d.cls+'">'+d.lbl+'</span>'+sp+'</div>'+
+      '<div class="kpi-accent-bar"></div></div>';
+  }
+
+  document.getElementById('kpi-grid').innerHTML=
+    card('Выручка',fm(vals.r),dR,sR)+
+    card('Прибыль',fm(vals.p),dP,sP)+
+    card('Рентабельность',fp(vals.m),dM,sM)+
+    card('Договоров',String(vals.c),dC,sC)+
+    card('Средний чек',fm(vals.ac),dAC,sAC)+
+    card('Сумма договоров',fm(vals.cs),dCS,sCS);
+}
+
+// ── CHARTS ──
+function renderAllCharts(){
+  var ix=getIx(), lb=getLbls(), yr=S.year;
+
+  // 1. Revenue
+  var ds1=[];
+  if(yr==='both'||yr==='2024') ds1.push({label:'2024',data:sl(REV24,ix),borderColor:GOLD_D,backgroundColor:'transparent',borderWidth:2,pointRadius:3,tension:0.35});
+  if(yr==='both'||yr==='2025') ds1.push({label:'2025',data:sl(REV25,ix),borderColor:GOLD,backgroundColor:GOLD_A,fill:yr==='2025',borderWidth:2.5,pointRadius:4,tension:0.35});
+  mkChart('cRev',{type:'line',data:{labels:lb,datasets:ds1},options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},plugins:{tooltip:mkTooltip(),legend:mkLegend()},scales:{y:mkY(function(v){return fm(v);}),x:mkX()}}});
+
+  // 2. Profit
+  var ds2=[];
+  if(yr==='both'||yr==='2024') ds2.push({label:'2024',data:sl(PRF24,ix),backgroundColor:GRN_D,borderColor:GRN_D,borderWidth:0,borderRadius:4});
+  if(yr==='both'||yr==='2025') ds2.push({label:'2025',data:sl(PRF25,ix),backgroundColor:GRN,borderColor:GRN,borderWidth:0,borderRadius:4});
+  mkChart('cProfit',{type:'bar',data:{labels:lb,datasets:ds2},options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},plugins:{tooltip:mkTooltip(),legend:mkLegend()},scales:{y:mkY(function(v){return fm(v);}),x:mkX()}}});
+
+  // 3. Margin
+  var ds3=[];
+  if(yr==='both'||yr==='2024') ds3.push({label:'2024',data:sl(MAR24,ix).map(function(v){return +(v*100).toFixed(1);}),borderColor:BLU_D,backgroundColor:'transparent',borderWidth:2,borderDash:[5,3],pointRadius:3,tension:0.35});
+  if(yr==='both'||yr==='2025') ds3.push({label:'2025',data:sl(MAR25,ix).map(function(v){return +(v*100).toFixed(1);}),borderColor:BLU,backgroundColor:'rgba(79,110,247,0.08)',fill:yr==='2025',borderWidth:2.5,pointRadius:4,tension:0.35});
+  mkChart('cMargin',{type:'line',data:{labels:lb,datasets:ds3},options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},plugins:{tooltip:mkTooltip(),legend:mkLegend()},scales:{y:mkY(function(v){return v+'%';}),x:mkX()}}});
+
+  // 4. Funnel
+  var fl=['Лиды','Встречи','Договоры'], ds4=[];
+  if(yr==='both'||yr==='2024') ds4.push({label:'2024',data:[sa(sl(LED24,ix)),sa(sl(MTG24,ix)),sa(sl(CNT24,ix))],backgroundColor:GOLD_D,borderRadius:4});
+  if(yr==='both'||yr==='2025') ds4.push({label:'2025',data:[sa(sl(LED25,ix)),sa(sl(MTG25,ix)),sa(sl(CNT25,ix))],backgroundColor:GOLD,borderRadius:4});
+  mkChart('cFunnel',{type:'bar',data:{labels:fl,datasets:ds4},options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},plugins:{tooltip:mkTooltip(),legend:mkLegend()},scales:{y:mkY(function(v){return fn(v);}),x:mkX()}}});
+
+  // 5. Traffic (stacked)
+  var ty=yr==='2024'?'2024':'2025';
+  var tPAD=ty==='2025'?sl(PAD25,ix):sl(PAD24,ix);
+  var tORG=ty==='2025'?sl(ORG25,ix):sl(ORG24,ix);
+  var tSEO=ty==='2025'?sl(SEO25,ix):sl(SEO24,ix);
+  var tPRT=ty==='2025'?sl(PRT25,ix):sl(PRT24,ix);
+  mkChart('cTraffic',{type:'bar',data:{labels:lb,datasets:[
+    {label:'Платный',data:tPAD,backgroundColor:GOLD_D,stack:'s'},
+    {label:'Органический',data:tORG,backgroundColor:GRN_D,stack:'s'},
+    {label:'SEO',data:tSEO,backgroundColor:BLU_D,stack:'s'},
+    {label:'Партнёрский',data:tPRT,backgroundColor:PRP,stack:'s'}
+  ]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},plugins:{tooltip:mkTooltip(),legend:mkLegend()},scales:{y:{stacked:true,grid:{color:tc().grd},border:{dash:[3,3]},ticks:{color:tc().txt,font:{family:'JetBrains Mono',size:10},callback:function(v){return fn(v);}}},x:{stacked:true,grid:{color:'transparent'},ticks:{color:tc().txt,font:{family:'JetBrains Mono',size:10}}}}}});
+
+  // 6. Avg check
+  var ds6=[];
+  if(yr==='both'||yr==='2024') ds6.push({label:'2024',data:sl(AVCK24,ix),borderColor:'rgba(192,132,252,0.6)',backgroundColor:'transparent',borderWidth:2,borderDash:[5,3],pointRadius:3,tension:0.35});
+  if(yr==='both'||yr==='2025') ds6.push({label:'2025',data:sl(AVCK25,ix),borderColor:GOLD,backgroundColor:GOLD_A,fill:yr==='2025',borderWidth:2.5,pointRadius:4,tension:0.35});
+  mkChart('cAvgCheck',{type:'line',data:{labels:lb,datasets:ds6},options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},plugins:{tooltip:mkTooltip(),legend:mkLegend()},scales:{y:mkY(function(v){return fm(v);}),x:mkX()}}});
+
+  // 7. Contracts value
+  var ds7=[];
+  if(yr==='both'||yr==='2024') ds7.push({label:'2024',data:sl(CSUM24,ix),backgroundColor:GRN_D,borderRadius:4});
+  if(yr==='both'||yr==='2025') ds7.push({label:'2025',data:sl(CSUM25,ix),backgroundColor:GRN,borderRadius:4});
+  mkChart('cContracts',{type:'bar',data:{labels:lb,datasets:ds7},options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},plugins:{tooltip:mkTooltip(),legend:mkLegend()},scales:{y:mkY(function(v){return fm(v);}),x:mkX()}}});
+}
+
+// ── INSIGHTS ──
+function renderInsights(){
+  var ix=getIx();
+  var r24=sa(sl(REV24,ix)), r25=sa(sl(REV25,ix));
+  var p24=sa(sl(PRF24,ix)), p25=sa(sl(PRF25,ix));
+  var c24=sa(sl(CNT24,ix)), c25=sa(sl(CNT25,ix));
+  var l24=sa(sl(LED24,ix)), l25=sa(sl(LED25,ix));
+  var m24=sa(sl(MTG24,ix)), m25=sa(sl(MTG25,ix));
+  var cs24=sa(sl(CSUM24,ix)), cs25=sa(sl(CSUM25,ix));
+  var ac24=aa(sl(AVCK24,ix)), ac25=aa(sl(AVCK25,ix));
+  var o24=sa(sl(ORG24,ix)), o25=sa(sl(ORG25,ix));
+  var s24=sa(sl(SEO24,ix)), s25=sa(sl(SEO25,ix));
+  var prt=sa(sl(PRT25,ix));
+
+  var revArr=sl(REV25,ix), lbls=getLbls();
+  var maxI=revArr.indexOf(Math.max.apply(null,revArr));
+
+  function ins(tp,tag,txt){
+    return '<div class="insight-item '+tp+'"><div class="insight-tag">'+tag+'</div><div class="insight-text">'+txt+'</div></div>';
+  }
+
+  var html='';
+  html+=ins('up','Рост выручки','Выручка 2025 выросла на <b>+'+(((r25-r24)/r24*100).toFixed(0))+'%</b> г/г — с '+fm(r24)+' до '+fm(r25)+' руб.');
+  html+=ins('up','Рост прибыли','Прибыль увеличилась на <b>+'+(((p25-p24)/p24*100).toFixed(0))+'%</b> — с '+fm(p24)+' до '+fm(p25)+' руб.');
+  html+=ins('up','Договоры','Количество договоров +<b>'+(((c25-c24)/c24*100).toFixed(0))+'%</b> г/г ('+c24+' → '+c25+' шт.). Сумма договоров +<b>'+(((cs25-cs24)/cs24*100).toFixed(0))+'%</b>.');
+  html+=ins('up','Воронка масштабируется','Лиды +<b>'+(((l25-l24)/l24*100).toFixed(0))+'%</b>, встречи +<b>'+(((m25-m24)/m24*100).toFixed(0))+'%</b> — воронка растёт пропорционально.');
+  html+=ins('up','Средний чек','Средний чек вырос на +<b>'+(((ac25-ac24)/ac24*100).toFixed(0))+'%</b> — с '+fm(ac24)+' до '+fm(ac25)+' руб. Позиционирование укрепляется.');
+  html+=ins('up','Органический трафик','Органика +<b>'+(((o25-o24)/o24*100).toFixed(0))+'%</b>, SEO +<b>'+(((s25-s24)/s24*100).toFixed(0))+'%</b> — зависимость от платного трафика снижается.');
+  if(prt>0) html+=ins('up','Новый канал','В 2025 запущен партнёрский канал — '+fn(prt)+' лидов за период. Диверсификация источников трафика.');
+  if(maxI>=0) html+=ins('','Пиковый месяц','Лучший месяц 2025 по выручке — <b>'+lbls[maxI]+'</b>: '+fm(revArr[maxI])+' руб.');
+
+  document.getElementById('insights-grid').innerHTML=html;
+}
+
+// ── TABLE ──
+function buildRows(){
+  var ix=getIx(), yr=S.year, rows=[];
+  ix.forEach(function(i){
+    if(yr==='both'||yr==='2024') rows.push({month:MS[i]+' 24',rev:REV24[i],exp:EXP24[i],prf:PRF24[i],mar:MAR24[i],cnt:CNT24[i],avk:AVCK24[i],led:LED24[i],mtg:MTG24[i]});
+    if(yr==='both'||yr==='2025') rows.push({month:MS[i]+' 25',rev:REV25[i],exp:EXP25[i],prf:PRF25[i],mar:MAR25[i],cnt:CNT25[i],avk:AVCK25[i],led:LED25[i],mtg:MTG25[i]});
+  });
+  return rows;
+}
+
+function renderTable(){
+  var q=document.getElementById('tSearch').value.toLowerCase();
+  var rows=buildRows().filter(function(r){return r.month.toLowerCase().indexOf(q)>=0;});
+  rows.sort(function(a,b){
+    var va=a[tSort.col], vb=b[tSort.col];
+    return tSort.dir*(typeof va==='string'?va.localeCompare(vb):va-vb);
+  });
+  tFiltered=rows;
+  var total=rows.length, pages=Math.ceil(total/PG)||1;
+  if(tPage>pages) tPage=pages;
+  var chunk=rows.slice((tPage-1)*PG, tPage*PG);
+
+  var html='';
+  chunk.forEach(function(r){
+    var anom=r.prf<0;
+    html+='<tr'+(anom?' class="anom"':'')+'>'+
+      '<td>'+r.month+'</td>'+
+      '<td>'+fm(r.rev)+'</td>'+
+      '<td>'+fm(r.exp)+'</td>'+
+      '<td class="'+(r.prf>=0?'td-up':'td-down')+'">'+fm(r.prf)+'</td>'+
+      '<td class="'+(r.mar>=0.2?'td-up':r.mar<0?'td-down':'')+'">'+fp(r.mar)+'</td>'+
+      '<td>'+r.cnt+'</td>'+
+      '<td>'+fm(r.avk)+'</td>'+
+      '<td>'+r.led+'</td>'+
+      '<td>'+r.mtg+'</td>'+
+    '</tr>';
+  });
+  document.getElementById('tBody').innerHTML=html||'<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text2)">Нет данных</td></tr>';
+
+  var pg='';
+  pg+='<button class="page-btn" onclick="goPage('+(tPage-1)+')"'+(tPage<=1?' disabled':'')+'>‹</button>';
+  for(var i=1;i<=pages;i++) pg+='<button class="page-btn'+(i===tPage?' active':'')+'" onclick="goPage('+i+')">'+i+'</button>';
+  pg+='<button class="page-btn" onclick="goPage('+(tPage+1)+')"'+(tPage>=pages?' disabled':'')+'>›</button>';
+  document.getElementById('tPager').innerHTML=pg;
+}
+
+function sortBy(col){
+  if(tSort.col===col) tSort.dir*=-1; else{tSort.col=col;tSort.dir=1;}
+  tPage=1; renderTable();
+}
+function goPage(p){
+  var pages=Math.ceil(tFiltered.length/PG)||1;
+  if(p<1||p>pages) return;
+  tPage=p; renderTable();
+}
+
+// ── FILTERS ──
+function setFilter(type,val){
+  S[type]=val;
+  try{localStorage.setItem('df-'+type,val);}catch(e){}
+  document.querySelectorAll('#filter-'+type+' .cb-item').forEach(function(el){
+    el.classList.toggle('active',el.getAttribute('data-val')===val);
+  });
+  tPage=1; renderAll();
+}
+function resetFilters(){
+  S={year:'both',period:'all'};
+  try{localStorage.removeItem('df-year');localStorage.removeItem('df-period');}catch(e){}
+  document.querySelectorAll('.cb-item').forEach(function(el){
+    var g=el.closest('[id]');
+    if(g){var t=g.id.replace('filter-',''); el.classList.toggle('active',el.getAttribute('data-val')===S[t]);}
+  });
+  tPage=1; renderAll();
+}
+
+// ── THEME ──
+function toggleTheme(){
+  var next=isDark()?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('dt',next);}catch(e){}
+  setTimeout(renderAllCharts,50);
+}
+function applySaved(){
+  var th='dark'; try{th=localStorage.getItem('dt')||'dark';}catch(e){}
+  document.documentElement.setAttribute('data-theme',th);
+  try{
+    var yr=localStorage.getItem('df-year'), per=localStorage.getItem('df-period');
+    if(yr){S.year=yr; document.querySelectorAll('#filter-year .cb-item').forEach(function(el){el.classList.toggle('active',el.getAttribute('data-val')===yr);});}
+    if(per){S.period=per; document.querySelectorAll('#filter-period .cb-item').forEach(function(el){el.classList.toggle('active',el.getAttribute('data-val')===per);});}
+  }catch(e){}
+}
+
+// ── MAIN ──
+function renderAll(){
+  renderKPI();
+  renderInsights();
+  renderTable();
+  renderAllCharts();
+}
+
+window.addEventListener('DOMContentLoaded',function(){
+  applySaved();
+  renderAll();
+});
+</script>
+</body>
+</html>
